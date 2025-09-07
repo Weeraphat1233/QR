@@ -1,0 +1,50 @@
+from tkinter import *
+import pyqrcode
+from PIL import Image, ImageTk
+
+def generate_qr():
+    name = name_entry.get()
+    link = link_entry.get()
+    if name.strip() == "" or link.strip() == "":
+        result_label.config(text="กรุณากรอกชื่อไฟล์และ URL", fg="red")
+        return
+    qr = pyqrcode.create(link)
+    file_name = f"{name}.png"
+    qr.png(file_name, scale=8)
+    img = Image.open(file_name)
+    img = img.resize((200, 200))
+    img = ImageTk.PhotoImage(img)
+    qr_label.config(image=img)
+    qr_label.image = img
+    result_label.config(text=f"สร้างและบันทึกไฟล์แล้ว: {file_name}", fg="green")
+
+root = Tk()
+root.title("QRCode Generator")
+canvas = Canvas(root, width=400, height=500)
+canvas.pack()
+
+app_label = Label(root, text="QRCode Generator", font=('Arial', 20, 'bold'))
+canvas.create_window(200, 50, window=app_label)
+
+name_label = Label(root, text="ชื่อไฟล์ QRCode")
+canvas.create_window(200, 100, window=name_label)
+
+link_label = Label(root, text="URL")
+canvas.create_window(200, 150, window=link_label)
+
+name_entry = Entry(root)
+canvas.create_window(200, 120, window=name_entry)
+
+link_entry = Entry(root)
+canvas.create_window(200, 170, window=link_entry)
+
+button = Button(text="สร้างคิวอาร์โค้ด", command=generate_qr)
+canvas.create_window(200, 210, window=button)
+
+qr_label = Label(root)
+canvas.create_window(200, 330, window=qr_label)
+
+result_label = Label(root, text="", fg="green")
+canvas.create_window(200, 470, window=result_label)
+
+root.mainloop()
